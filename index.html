@@ -420,7 +420,36 @@
 
   .day-cell:active { transform: scale(0.97); }
   .day-cell.other-month { opacity: 0.36; }
-  .day-cell.is-today { border-color: var(--today-ring); background: var(--surface); }
+  .day-cell.is-today {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+
+  .day-num-today {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff !important;
+    font-weight: 800;
+  }
+
+  .today-pill {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
   .day-cell.is-selected {
     background: var(--surface);
     box-shadow: 0 0 0 2px var(--accent);
@@ -544,7 +573,8 @@
   }
 
   .all-teams-table tr.is-today-row {
-    background: var(--surface-2);
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface-2));
+    box-shadow: inset 3px 0 0 var(--accent);
   }
 
   .all-teams-table tr.is-selected-row {
@@ -1190,7 +1220,7 @@
 
         rowsHtml += `
           <tr class="${isToday ? 'is-today-row' : ''} ${isSelected ? 'is-selected-row' : ''}" data-date="${key}">
-            <td class="matrix-date-cell ${dowClass}">${day} (${WEEKDAY_KO[dow]})</td>
+            <td class="matrix-date-cell ${dowClass}">${day}(${WEEKDAY_KO[dow]})${isToday ? '<span class="today-pill">오늘</span>' : ''}</td>
             ${cellsHtml}
           </tr>
         `;
@@ -1201,7 +1231,7 @@
           <table class="all-teams-table">
             <thead>
               <tr>
-                <th style="width:68px; text-align:left; padding-left:8px;">날짜</th>
+                <th style="width:82px; text-align:left; padding-left:8px;">날짜</th>
                 ${[0, 1, 2, 3].map(t => `<th class="${t === myTeam ? 'is-mine-col' : ''}">${names[t]}${t === myTeam ? ' ★' : ''}</th>`).join('')}
               </tr>
             </thead>
@@ -1253,7 +1283,7 @@
         cellsHtml += `
           <button class="day-cell ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" data-date="${key}">
             <div class="day-num-row">
-              <span class="day-num ${dowClass}">${d.getDate()}</span>
+              <span class="day-num ${dowClass} ${isToday ? 'day-num-today' : ''}">${d.getDate()}</span>
               <span class="cell-dots">
                 ${isChanged ? '<span class="changed-dot"></span>' : ''}
                 ${hasMemo ? '<span class="memo-dot"></span>' : ''}

@@ -1,5 +1,5 @@
 /* 오늘근무 · 4조 3교대 — service worker */
-const CACHE = 'today-shift-v1';
+const CACHE = 'today-shift-v2';
 const PRECACHE = [
   './',
   './index.html',
