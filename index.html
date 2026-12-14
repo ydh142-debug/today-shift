@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>오늘근무 · 4조 3교대</title>
+<style>
+  :root {
+    --bg: #F3F5F8;
+    --surface: #FFFFFF;
+    --surface-2: #EEF1F5;
+    --border: #E2E6EE;
+    --text: #14171F;
+    --text-muted: #646D7C;
+    --text-subtle: #9099A8;
+
+    --day-bg: #FEF3C7;
+    --day-fg: #B45309;
+    --day-border: #FCD34D;
+
+    --after-bg: #DBEAFE;
+    --after-fg: #1D4ED8;
+    --after-border: #93C5FD;
+
+    --night-bg: #E0E7FF;
+    --night-fg: #4338CA;
+    --night-border: #A5B4FC;
+
+    --off-bg: #D1FAE5;
+    --off-fg: #047857;
+    --off-border: #6EE7B7;
+
+    --vac-bg: #FCE7F3;
+    --vac-fg: #BE185D;
+    --vac-border: #F9A8D4;
+
+    --accent: #14171F;
+    --accent-fg: #FFFFFF;
+    --today-ring: #14171F;
+    --sun: #DC2626;
+    --sat: #2563EB;
+    --changed-dot: #EF4444;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  :root[data-palette="today"] {
+    --day-bg: #E0F2FE;
+    --day-fg: #0369A1;
+    --day-border: #7DD3FC;
+
+    --after-bg: #FEF3C7;
+    --after-fg: #B45309;
+    --after-border: #FCD34D;
+
+    --night-bg: #EDE9FE;
+    --night-fg: #5B21B6;
+    --night-border: #C4B5FD;
+
+    --off-bg: #FEE2E2;
+    --off-fg: #B91C1C;
+    --off-border: #FCA5A5;
+
+    --vac-bg: #FCE7F3;
+    --vac-fg: #BE185D;
+    --vac-border: #F9A8D4;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0D0F14;
+      --surface: #161920;
+      --surface-2: #1F232D;
+      --border: #2A2F3B;
+      --text: #F1F3F7;
+      --text-muted: #9BA3B2;
+      --text-subtle: #6E7685;
+
+      --day-bg: rgba(245, 158, 11, 0.18);
+      --day-fg: #FBBF24;
+      --day-border: rgba(251, 191, 36, 0.38);
+
+      --after-bg: rgba(59, 130, 246, 0.18);
+      --after-fg: #60A5FA;
+      --after-border: rgba(96, 165, 250, 0.38);
+
+      --night-bg: rgba(99, 102, 241, 0.22);
+      --night-fg: #A5B4FC;
+      --night-border: rgba(165, 180, 252, 0.38);
+
+      --off-bg: rgba(16, 185, 129, 0.18);
+      --off-fg: #34D399;
+      --off-border: rgba(52, 211, 153, 0.38);
+
+      --vac-bg: rgba(236, 72, 153, 0.18);
+      --vac-fg: #F472B6;
+      --vac-border: rgba(244, 114, 182, 0.38);
+
+      --accent: #F1F3F7;
+      --accent-fg: #0D0F14;
+      --today-ring: #F1F3F7;
+      --sun: #F87171;
+      --sat: #60A5FA;
+      --changed-dot: #F87171;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    :root[data-palette="today"] {
+      --day-bg: rgba(14, 165, 233, 0.18);
+      --day-fg: #38BDF8;
+      --day-border: rgba(56, 189, 248, 0.38);
+
+      --after-bg: rgba(245, 158, 11, 0.18);
+      --after-fg: #FBBF24;
+      --after-border: rgba(251, 191, 36, 0.38);
+
+      --night-bg: rgba(139, 92, 246, 0.22);
+      --night-fg: #C4B5FD;
+      --night-border: rgba(196, 181, 253, 0.38);
+
+      --off-bg: rgba(239, 68, 68, 0.18);
+      --off-fg: #F87171;
+      --off-border: rgba(248, 113, 113, 0.38);
+    }
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 14px 12px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  /* Hero Today Card */
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .hero-date-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .cycle-pill {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+
+  .hero-shift-row {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+
+  .hero-shift-name {
+    font-size: 25px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-shift-time {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .hero-badge {
+    padding: 8px 14px;
+    border-radius: 12px;
+    font-family: "Barlow Condensed", Pretendard, sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.02em;
+    border: 1.5px solid transparent;
+    white-space: nowrap;
+  }
+
+  .shift-D { background: var(--day-bg); color: var(--day-fg); border-color: var(--day-border); }
+  .shift-A { background: var(--after-bg); color: var(--after-fg); border-color: var(--after-border); }
+  .shift-N { background: var(--night-bg); color: var(--night-fg); border-color: var(--night-border); }
+  .shift-O { background: var(--off-bg); color: var(--off-fg); border-color: var(--off-border); }
+  .shift-V { background: var(--vac-bg); color: var(--vac-fg); border-color: var(--vac-border); }
+  .is-sub { border: 1.5px dashed currentColor !important; }
+
+  .team-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .team-chip {
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    padding: 6px 5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    transition: transform 0.1s ease, border-color 0.15s ease;
+  }
+
+  .team-chip:active { transform: scale(0.97); }
+  .team-chip.is-mine {
+    border-color: var(--today-ring);
+    background: var(--surface);
+  }
+
+  .team-chip-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .team-chip.is-mine .team-chip-name { color: var(--text); }
+
+  .team-chip-badge {
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .hero-sub {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .alarm-link {
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+
+  /* Controls */
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .icon-btn:active { background: var(--surface-2); }
+
+  .month-title {
+    font-size: 17.5px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    min-width: 106px;
+    text-align: center;
+  }
+
+  .btn-pill {
+    height: 33px;
+    padding: 0 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-pill.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .right-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Main Layout */
+  .layout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+  }
+
+  @media (min-width: 780px) {
+    .layout-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+
+  /* Calendar Card */
+  .cal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 11px 8px 13px;
+    box-shadow: var(--shadow);
+  }
+
+  .weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-bottom: 5px;
+  }
+
+  .weekday {
+    text-align: center;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 0;
+  }
+
+  .weekday.sun { color: var(--sun); }
+  .weekday.sat { color: var(--sat); }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3.5px;
+  }
+
+  .day-cell {
+    min-height: 68px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: var(--surface-2);
+    padding: 4px 3px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 3px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.12s ease, transform 0.08s ease;
+  }
+
+  .day-cell:active { transform: scale(0.97); }
+  .day-cell.other-month { opacity: 0.36; }
+  .day-cell.is-today { border-color: var(--today-ring); background: var(--surface); }
+  .day-cell.is-selected {
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .day-num-row {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2px;
+    min-height: 15px;
+  }
+
+  .day-num {
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  .day-num.sun, .day-num.hol { color: var(--sun); }
+  .day-num.sat { color: var(--sat); }
+
+  .cell-dots {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .changed-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--changed-dot);
+  }
+
+  .memo-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .cell-badge {
+    width: 100%;
+    text-align: center;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3.5px 2px;
+    border-radius: 6px;
+  }
+
+  .cell-memo-preview {
+    width: 100%;
+    font-size: 9.5px;
+    line-height: 1.15;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    padding: 0 1px;
+  }
+
+  .cell-hol-label {
+    width: 100%;
+    font-size: 9px;
+    line-height: 1.1;
+    color: var(--sun);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: center;
+    font-weight: 600;
+  }
+
+  /* All-teams spacious table view */
+  .all-teams-wrap {
+    max-height: 440px;
+    overflow-y: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+
+  .all-teams-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12.5px;
+  }
+
+  .all-teams-table th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+
+  .all-teams-table th.is-mine-col {
+    color: var(--text);
+    background: var(--surface);
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+
+  .all-teams-table td {
+    padding: 7px 4px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  .all-teams-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .all-teams-table tr.is-today-row {
+    background: var(--surface-2);
+  }
+
+  .all-teams-table tr.is-selected-row {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  .all-teams-table tr {
+    cursor: pointer;
+  }
+
+  .matrix-date-cell {
+    text-align: left !important;
+    padding-left: 8px !important;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .matrix-badge {
+    display: inline-block;
+    width: 100%;
+    max-width: 56px;
+    padding: 5px 2px;
+    border-radius: 7px;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .month-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px 6px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-muted);
+    align-items: center;
+  }
+
+  .summary-chip {
+    padding: 3px 8px;
+    border-radius: 7px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+
+  .summary-hours {
+    margin-left: auto;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  /* Detail Panel (오늘근무 스타일 탭) */
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .detail-date {
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .detail-hol {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--sun);
+    margin-left: 6px;
+  }
+
+  .detail-cycle {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .detail-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 4px;
+    border-radius: 11px;
+  }
+
+  .detail-tab {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 7px 4px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .detail-tab.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  }
+
+  .detail-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .detail-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 11px;
+    border-radius: 11px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+  }
+
+  .detail-row.is-mine {
+    border-color: var(--today-ring);
+    background: var(--surface);
+  }
+
+  .detail-team {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13.5px;
+    font-weight: 700;
+  }
+
+  .mine-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+
+  .detail-shift-info {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .detail-hours {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .edit-pills {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .edit-pill {
+    padding: 9px 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .edit-pill.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .memo-box {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .memo-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .memo-input {
+    width: 100%;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: none;
+    min-height: 68px;
+  }
+
+  .memo-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  /* Legend & Settings Modal */
+  .legend-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px 12px;
+    align-items: center;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 600;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+  }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+    padding: 16px 12px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .modal-backdrop.open { display: flex; }
+
+  @media (min-width: 600px) {
+    .modal-backdrop { align-items: center; }
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title {
+    font-size: 17px;
+    font-weight: 800;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .seg-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .seg-row-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .seg-btn {
+    padding: 9px 6px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+  }
+
+  .seg-btn.active {
+    background: var(--accent);
+    color: var(--accent-fg);
+    border-color: var(--accent);
+  }
+
+  .modal-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+    margin: 0;
+  }
+</style>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#111827">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오늘근무">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+</head>
+<body>
+<div class="app">
+  <!-- Hero Card -->
+  <section class="hero" id="heroCard"></section>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="month-nav">
+      <button class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
+      <div class="month-title" id="monthTitle"></div>
+      <button class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
+      <button class="btn-pill" id="todayBtn">오늘</button>
+    </div>
+    <div class="right-controls">
+      <button class="btn-pill" id="viewModeBtn">전체 4조 보기</button>
+      <button class="btn-pill" id="settingsBtn">조·색상 설정</button>
+    </div>
+  </div>
+
+  <!-- Calendar + Detail -->
+  <div class="layout-grid">
+    <section class="cal-card">
+      <div id="calendarBody"></div>
+      <div class="month-summary" id="monthSummary"></div>
+    </section>
+
+    <section class="detail-card" id="detailCard"></section>
+  </div>
+
+  <!-- Legend -->
+  <footer class="legend-card">
+    <div class="legend-items">
+      <span class="legend-item"><span class="legend-dot shift-D"></span>데이 08~16</span>
+      <span class="legend-item"><span class="legend-dot shift-A"></span>애프터 16~24</span>
+      <span class="legend-item"><span class="legend-dot shift-N"></span>나이트 00~08</span>
+      <span class="legend-item"><span class="legend-dot shift-O"></span>휴무</span>
+      <span class="legend-item"><span class="legend-dot shift-V"></span>휴가 · 빨간점=근무변경</span>
+    </div>
+    <span>16일 순환 · 광고 없음</span>
+  </footer>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-backdrop" id="settingsModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>조 · 색상 설정</span>
+      <button class="icon-btn" id="closeSettingsBtn" aria-label="닫기">✕</button>
+    </div>
+    <div>
+      <div class="memo-label" style="margin-bottom:6px;">근무 색상 테마</div>
+      <div class="seg-row" id="paletteRow">
+        <button class="seg-btn" data-pal="default">파스텔 (기본)</button>
+        <button class="seg-btn" data-pal="today">오늘근무 (빨강 휴무)</button>
+      </div>
+    </div>
+    <div>
+      <div class="memo-label" style="margin-bottom:6px;">조 이름 표기</div>
+      <div class="seg-row" id="labelStyleRow">
+        <button class="seg-btn" data-style="num">1 · 2 · 3 · 4조</button>
+        <button class="seg-btn" data-style="alpha">A · B · C · D조</button>
+      </div>
+    </div>
+    <div>
+      <div class="memo-label" style="margin-bottom:6px;">내 조 선택 (오늘 12/14 데이 4일차 기준)</div>
+      <div class="seg-row-4" id="myTeamRow"></div>
+    </div>
+    <p class="modal-desc">
+      2026년 12월 14일 4조 데이 4일차(내일 휴무) 기준으로 16일 주기가 자동 계산돼요.
+    </p>
+  </div>
+</div>
+
+<script>
+(function() {
+  const CYCLE = [
+    { type: 'D', code: 'D1', name: '데이 1일차',   short: 'D1', hours: '08:00 ~ 16:00', workHours: 8 },
+    { type: 'D', code: 'D2', name: '데이 2일차',   short: 'D2', hours: '08:00 ~ 16:00', workHours: 8 },
+    { type: 'D', code: 'D3', name: '데이 3일차',   short: 'D3', hours: '08:00 ~ 16:00', workHours: 8 },
+    { type: 'D', code: 'D4', name: '데이 4일차',   short: 'D4', hours: '08:00 ~ 16:00', workHours: 8 },
+    { type: 'O', code: '휴', name: '휴무',         short: '휴', hours: '데이 후 휴식',  workHours: 0 },
+    { type: 'A', code: 'A1', name: '애프터 1일차', short: 'A1', hours: '16:00 ~ 24:00', workHours: 8 },
+    { type: 'A', code: 'A2', name: '애프터 2일차', short: 'A2', hours: '16:00 ~ 24:00', workHours: 8 },
+    { type: 'A', code: 'A3', name: '애프터 3일차', short: 'A3', hours: '16:00 ~ 24:00', workHours: 8 },
+    { type: 'A', code: 'A4', name: '애프터 4일차', short: 'A4', hours: '16:00 ~ 24:00', workHours: 8 },
+    { type: 'O', code: '휴', name: '휴무',         short: '휴', hours: '애프터 후 휴식', workHours: 0 },
+    { type: 'N', code: 'N1', name: '나이트 1일차', short: 'N1', hours: '00:00 ~ 08:00', workHours: 8 },
+    { type: 'N', code: 'N2', name: '나이트 2일차', short: 'N2', hours: '00:00 ~ 08:00', workHours: 8 },
+    { type: 'N', code: 'N3', name: '나이트 3일차', short: 'N3', hours: '00:00 ~ 08:00', workHours: 8 },
+    { type: 'N', code: 'N4', name: '나이트 4일차', short: 'N4', hours: '00:00 ~ 08:00', workHours: 8 },
+    { type: 'O', code: '휴', name: '휴무 1일차',   short: '휴1', hours: '나이트 후 휴식', workHours: 0 },
+    { type: 'O', code: '휴', name: '휴무 2일차',   short: '휴2', hours: '나이트 후 휴식', workHours: 0 }
+  ];
+
+  const OVERRIDES = {
+    'V':  { type: 'V', code: '휴가', name: '휴가 / 연차', short: '휴가',  hours: '개인 휴무',    isSub: false, workHours: 0 },
+    'SD': { type: 'D', code: 'D대',  name: '데이 대근',   short: 'D대근', hours: '08:00 ~ 16:00', isSub: true,  workHours: 8 },
+    'SA': { type: 'A', code: 'A대',  name: '애프터 대근', short: 'A대근', hours: '16:00 ~ 24:00', isSub: true,  workHours: 8 },
+    'SN': { type: 'N', code: 'N대',  name: '나이트 대근', short: 'N대근', hours: '00:00 ~ 08:00', isSub: true,  workHours: 8 }
+  };
+
+  // 2026~2027 주요 대한민국 공휴일
+  const HOLIDAYS = {
+    '2026-01-01': '신정',
+    '2026-02-16': '설날 연휴', '2026-02-17': '설날', '2026-02-18': '설날 연휴',
+    '2026-03-01': '삼일절', '2026-03-02': '대체공휴일',
+    '2026-05-05': '어린이날', '2026-05-24': '부처님오신날', '2026-05-25': '대체공휴일',
+    '2026-06-03': '지방선거', '2026-06-06': '현충일',
+    '2026-08-15': '광복절', '2026-08-17': '대체공휴일',
+    '2026-09-24': '추석 연휴', '2026-09-25': '추석', '2026-09-26': '추석 연휴',
+    '2026-10-03': '개천절', '2026-10-05': '대체공휴일', '2026-10-09': '한글날',
+    '2026-12-25': '성탄절',
+    '2027-01-01': '신정',
+    '2027-02-06': '설날 연휴', '2027-02-07': '설날', '2027-02-08': '설날 연휴', '2027-02-09': '대체공휴일',
+    '2027-03-01': '삼일절',
+    '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+    '2027-06-06': '현충일', '2027-08-15': '광복절', '2027-08-16': '대체공휴일',
+    '2027-09-14': '추석 연휴', '2027-09-15': '추석', '2027-09-16': '추석 연휴',
+    '2027-10-03': '개천절', '2027-10-04': '대체공휴일', '2027-10-09': '한글날', '2027-10-11': '대체공휴일',
+    '2027-12-25': '성탄절'
+  };
+
+  const ANCHOR_UTC = Date.UTC(2026, 11, 14);
+  const ANCHOR_IDX = 3;
+  const TEAM_OFFSETS = [4, 8, 12, 0];
+  const WEEKDAY_KO = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function safeGet(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v !== null ? v : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  let myTeam = parseInt(safeGet('shift_my_team', '3'), 10);
+  if (isNaN(myTeam) || myTeam < 0 || myTeam > 3) myTeam = 3;
+
+  let labelStyle = safeGet('shift_label_style', 'num');
+  if (labelStyle !== 'alpha' && labelStyle !== 'num') labelStyle = 'num';
+
+  let palette = safeGet('shift_palette', 'default');
+  if (palette !== 'default' && palette !== 'today') palette = 'default';
+  if (palette === 'today') document.documentElement.setAttribute('data-palette', 'today');
+
+  let showAllTeams = safeGet('shift_view_all', '0') === '1';
+  let activeDetailTab = 'edit'; // 'edit' | 'memo' | 'teams'
+
+  const now = new Date();
+  const todayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let viewYear = todayDate.getFullYear();
+  let viewMonth = todayDate.getMonth();
+  let selectedDate = new Date(todayDate);
+
+  function teamNames() {
+    return labelStyle === 'num'
+      ? ['1조', '2조', '3조', '4조']
+      : ['A조', 'B조', 'C조', 'D조'];
+  }
+
+  function teamShortNames() {
+    return labelStyle === 'num'
+      ? ['1', '2', '3', '4']
+      : ['A', 'B', 'C', 'D'];
+  }
+
+  function dateKey(d) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function cycleIndexFor(d, teamIdx) {
+    const utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+    const diffDays = Math.round((utc - ANCHOR_UTC) / 86400000);
+    const raw = (ANCHOR_IDX + diffDays + TEAM_OFFSETS[teamIdx]) % 16;
+    return (raw + 16) % 16;
+  }
+
+  function getOverrideKey(d, teamIdx) {
+    return `shift_ov_${dateKey(d)}_${teamIdx}`;
+  }
+
+  function getOverrideCode(d, teamIdx) {
+    const v = safeGet(getOverrideKey(d, teamIdx), '');
+    return OVERRIDES[v] ? v : '';
+  }
+
+  function setOverrideCode(d, teamIdx, code) {
+    const k = getOverrideKey(d, teamIdx);
+    if (!code) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    } else {
+      safeSet(k, code);
+    }
+  }
+
+  function shiftFor(d, teamIdx) {
+    const ov = getOverrideCode(d, teamIdx);
+    if (ov) return OVERRIDES[ov];
+    return CYCLE[cycleIndexFor(d, teamIdx)];
+  }
+
+  function formatKoDate(d) {
+    return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAY_KO[d.getDay()]})`;
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderHero() {
+    const hero = document.getElementById('heroCard');
+    const names = teamNames();
+    const myIdx = cycleIndexFor(todayDate, myTeam);
+    const myShift = shiftFor(todayDate, myTeam);
+    const tomorrow = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() + 1);
+    const nextShift = shiftFor(tomorrow, myTeam);
+
+    const chipsHtml = [0, 1, 2, 3].map(t => {
+      const s = shiftFor(todayDate, t);
+      return `
+        <button class="team-chip ${t === myTeam ? 'is-mine' : ''}" data-pick-team="${t}">
+          <span class="team-chip-name">${names[t]}${t === myTeam ? ' · 나' : ''}</span>
+          <span class="team-chip-badge shift-${s.type} ${s.isSub ? 'is-sub' : ''}">${s.short}</span>
+        </button>
+      `;
+    }).join('');
+
+    hero.innerHTML = `
+      <div class="hero-top">
+        <div>
+          <div class="hero-date-label">
+            <span>오늘 · ${todayDate.getMonth() + 1}월 ${todayDate.getDate()}일 (${WEEKDAY_KO[todayDate.getDay()]})</span>
+            <span class="cycle-pill">${names[myTeam]} · ${myIdx + 1}/16일차</span>
+          </div>
+          <div class="hero-shift-row">
+            <span class="hero-shift-name">${myShift.name}</span>
+            <span class="hero-shift-time">${myShift.hours}</span>
+          </div>
+        </div>
+        <div class="hero-badge shift-${myShift.type} ${myShift.isSub ? 'is-sub' : ''}">${myShift.short}</div>
+      </div>
+      <div class="team-strip">${chipsHtml}</div>
+      <div class="hero-sub">
+        <span>내일(${tomorrow.getMonth() + 1}/${tomorrow.getDate()}) ${names[myTeam]}: <strong>${nextShift.name}</strong> (${nextShift.hours})</span>
+        <span>탭해서 내 조 전환</span>
+      </div>
+    `;
+
+    hero.querySelectorAll('[data-pick-team]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        myTeam = parseInt(btn.getAttribute('data-pick-team'), 10);
+        safeSet('shift_my_team', String(myTeam));
+        renderAll();
+      });
+    });
+  }
+
+  function renderCalendar() {
+    document.getElementById('monthTitle').textContent = `${viewYear}년 ${viewMonth + 1}월`;
+
+    const viewBtn = document.getElementById('viewModeBtn');
+    viewBtn.classList.toggle('active', showAllTeams);
+    viewBtn.textContent = showAllTeams ? '달력 보기로' : '전체 4조 보기';
+
+    const calBody = document.getElementById('calendarBody');
+    const todayKey = dateKey(todayDate);
+    const selKey = dateKey(selectedDate);
+    const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+    if (showAllTeams) {
+      const names = teamNames();
+      let rowsHtml = '';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const d = new Date(viewYear, viewMonth, day);
+        const key = dateKey(d);
+        const dow = d.getDay();
+        const holName = HOLIDAYS[key] || '';
+        const dowClass = (dow === 0 || holName) ? 'sun' : (dow === 6 ? 'sat' : '');
+        const isToday = key === todayKey;
+        const isSelected = key === selKey;
+
+        const cellsHtml = [0, 1, 2, 3].map(t => {
+          const s = shiftFor(d, t);
+          return `<td><span class="matrix-badge shift-${s.type} ${s.isSub ? 'is-sub' : ''}">${s.short}</span></td>`;
+        }).join('');
+
+        rowsHtml += `
+          <tr class="${isToday ? 'is-today-row' : ''} ${isSelected ? 'is-selected-row' : ''}" data-date="${key}">
+            <td class="matrix-date-cell ${dowClass}">${day} (${WEEKDAY_KO[dow]})</td>
+            ${cellsHtml}
+          </tr>
+        `;
+      }
+
+      calBody.innerHTML = `
+        <div class="all-teams-wrap" id="allTeamsWrap">
+          <table class="all-teams-table">
+            <thead>
+              <tr>
+                <th style="width:68px; text-align:left; padding-left:8px;">날짜</th>
+                ${[0, 1, 2, 3].map(t => `<th class="${t === myTeam ? 'is-mine-col' : ''}">${names[t]}${t === myTeam ? ' ★' : ''}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+
+      calBody.querySelectorAll('tr[data-date]').forEach(row => {
+        row.addEventListener('click', () => {
+          const [y, m, day] = row.getAttribute('data-date').split('-').map(Number);
+          selectedDate = new Date(y, m - 1, day);
+          renderCalendar();
+          renderDetail();
+        });
+      });
+
+      const targetRow = calBody.querySelector('tr.is-selected-row') || calBody.querySelector('tr.is-today-row');
+      if (targetRow) {
+        targetRow.scrollIntoView({ block: 'nearest' });
+      }
+    } else {
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startOffset = firstDay.getDay();
+      const startDate = new Date(viewYear, viewMonth, 1 - startOffset);
+
+      let cellsHtml = '';
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + i);
+        const key = dateKey(d);
+        const isCurrentMonth = d.getMonth() === viewMonth;
+        const isToday = key === todayKey;
+        const isSelected = key === selKey;
+        const dow = d.getDay();
+        const holName = HOLIDAYS[key] || '';
+        const dowClass = (dow === 0 || holName) ? 'sun' : (dow === 6 ? 'sat' : '');
+        const memoText = safeGet(`shift_memo_${key}`, '').trim();
+        const hasMemo = Boolean(memoText);
+        const isChanged = Boolean(getOverrideCode(d, myTeam));
+
+        const s = shiftFor(d, myTeam);
+        let bodyHtml = `<div class="cell-badge shift-${s.type} ${s.isSub ? 'is-sub' : ''}">${s.short}</div>`;
+        if (hasMemo) {
+          bodyHtml += `<div class="cell-memo-preview">${escapeHtml(memoText)}</div>`;
+        } else if (holName) {
+          bodyHtml += `<div class="cell-hol-label">${escapeHtml(holName)}</div>`;
+        }
+
+        cellsHtml += `
+          <button class="day-cell ${isCurrentMonth ? '' : 'other-month'} ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}" data-date="${key}">
+            <div class="day-num-row">
+              <span class="day-num ${dowClass}">${d.getDate()}</span>
+              <span class="cell-dots">
+                ${isChanged ? '<span class="changed-dot"></span>' : ''}
+                ${hasMemo ? '<span class="memo-dot"></span>' : ''}
+              </span>
+            </div>
+            ${bodyHtml}
+          </button>
+        `;
+      }
+
+      calBody.innerHTML = `
+        <div class="weekdays">
+          <div class="weekday sun">일</div>
+          <div class="weekday">월</div>
+          <div class="weekday">화</div>
+          <div class="weekday">수</div>
+          <div class="weekday">목</div>
+          <div class="weekday">금</div>
+          <div class="weekday sat">토</div>
+        </div>
+        <div class="days-grid">${cellsHtml}</div>
+      `;
+
+      calBody.querySelectorAll('[data-date]').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const [y, m, day] = cell.getAttribute('data-date').split('-').map(Number);
+          selectedDate = new Date(y, m - 1, day);
+          if (selectedDate.getMonth() !== viewMonth || selectedDate.getFullYear() !== viewYear) {
+            viewYear = selectedDate.getFullYear();
+            viewMonth = selectedDate.getMonth();
+          }
+          renderCalendar();
+          renderDetail();
+        });
+      });
+    }
+
+    const counts = { D: 0, A: 0, N: 0, O: 0, V: 0, sub: 0, hours: 0 };
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(viewYear, viewMonth, day);
+      const s = shiftFor(d, myTeam);
+      counts[s.type] = (counts[s.type] || 0) + 1;
+      if (s.isSub) counts.sub += 1;
+      counts.hours += (s.workHours || 0);
+    }
+    document.getElementById('monthSummary').innerHTML = `
+      <span>${teamNames()[myTeam]} ${viewMonth + 1}월</span>
+      <span class="summary-chip shift-D">데이 ${counts.D}</span>
+      <span class="summary-chip shift-A">애프터 ${counts.A}</span>
+      <span class="summary-chip shift-N">나이트 ${counts.N}</span>
+      <span class="summary-chip shift-O">휴무 ${counts.O}</span>
+      ${counts.V > 0 ? `<span class="summary-chip shift-V">휴가 ${counts.V}</span>` : ''}
+      ${counts.sub > 0 ? `<span class="summary-chip shift-D is-sub">대근 ${counts.sub}</span>` : ''}
+      <span class="summary-hours">총 ${counts.hours}h</span>
+    `;
+  }
+
+  function renderDetail() {
+    const detail = document.getElementById('detailCard');
+    const names = teamNames();
+    const key = dateKey(selectedDate);
+    const holName = HOLIDAYS[key] || '';
+    const myIdx = cycleIndexFor(selectedDate, myTeam);
+    const memoVal = safeGet(`shift_memo_${key}`, '');
+    const curOv = getOverrideCode(selectedDate, myTeam);
+
+    const editOptions = [
+      { code: '', label: '기본 근무' },
+      { code: 'V', label: '휴가' },
+      { code: 'SD', label: 'D대근' },
+      { code: 'SA', label: 'A대근' },
+      { code: 'SN', label: 'N대근' }
+    ];
+
+    let tabBody = '';
+    if (activeDetailTab === 'edit') {
+      tabBody = `
+        <div class="memo-label">${names[myTeam]} 근무 변경 (휴가 · 대근)</div>
+        <div class="edit-pills">
+          ${editOptions.map(opt => `<button class="edit-pill ${curOv === opt.code ? 'active' : ''}" data-ov="${opt.code}">${opt.label}</button>`).join('')}
+        </div>
+        <div class="memo-box" style="margin-top:4px;">
+          <label class="memo-label" for="dayMemo">메모 (동료 휴가·대근 내용 등)</label>
+          <textarea class="memo-input" id="dayMemo" placeholder="예: 홍길동 휴가 → D대근, 반차">${escapeHtml(memoVal)}</textarea>
+        </div>
+      `;
+    } else if (activeDetailTab === 'memo') {
+      tabBody = `
+        <div class="memo-box">
+          <label class="memo-label" for="dayMemo">이 날 메모 (달력 칸에 바로 표시됨)</label>
+          <textarea class="memo-input" id="dayMemo" style="min-height:110px;" placeholder="예: 홍길동 휴가, 병원 예약, 약속">${escapeHtml(memoVal)}</textarea>
+        </div>
+      `;
+    } else {
+      tabBody = `<div class="detail-list">` + [0, 1, 2, 3].map(t => {
+        const s = shiftFor(selectedDate, t);
+        const isMine = t === myTeam;
+        return `
+          <div class="detail-row ${isMine ? 'is-mine' : ''}">
+            <div class="detail-team">
+              <span>${names[t]}</span>
+              ${isMine ? '<span class="mine-tag">내 조</span>' : ''}
+            </div>
+            <div class="detail-shift-info">
+              <span class="detail-hours">${s.hours}</span>
+              <span class="team-chip-badge shift-${s.type} ${s.isSub ? 'is-sub' : ''}">${s.name}</span>
+            </div>
+          </div>
+        `;
+      }).join('') + `</div>`;
+    }
+
+    detail.innerHTML = `
+      <div class="detail-header">
+        <div>
+          <span class="detail-date">${formatKoDate(selectedDate)}</span>
+          ${holName ? `<span class="detail-hol">${escapeHtml(holName)}</span>` : ''}
+        </div>
+        <span class="detail-cycle">${names[myTeam]} ${myIdx + 1}/16일차</span>
+      </div>
+      <div class="detail-tabs">
+        <button class="detail-tab ${activeDetailTab === 'edit' ? 'active' : ''}" data-tab="edit">근무변경</button>
+        <button class="detail-tab ${activeDetailTab === 'memo' ? 'active' : ''}" data-tab="memo">메모</button>
+        <button class="detail-tab ${activeDetailTab === 'teams' ? 'active' : ''}" data-tab="teams">4조 전체</button>
+      </div>
+      ${tabBody}
+    `;
+
+    detail.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeDetailTab = btn.getAttribute('data-tab');
+        renderDetail();
+      });
+    });
+
+    detail.querySelectorAll('[data-ov]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setOverrideCode(selectedDate, myTeam, btn.getAttribute('data-ov'));
+        renderAll();
+      });
+    });
+
+    const memoEl = document.getElementById('dayMemo');
+    if (memoEl) {
+      memoEl.addEventListener('input', () => {
+        safeSet(`shift_memo_${key}`, memoEl.value);
+        renderCalendar();
+      });
+    }
+  }
+
+  function renderSettingsModal() {
+    document.querySelectorAll('#paletteRow .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-pal') === palette);
+    });
+    document.querySelectorAll('#labelStyleRow .seg-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-style') === labelStyle);
+    });
+    const names = teamNames();
+    const myTeamRow = document.getElementById('myTeamRow');
+    myTeamRow.innerHTML = [0, 1, 2, 3].map(t => `
+      <button class="seg-btn ${t === myTeam ? 'active' : ''}" data-team="${t}">${names[t]}</button>
+    `).join('');
+
+    myTeamRow.querySelectorAll('[data-team]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        myTeam = parseInt(btn.getAttribute('data-team'), 10);
+        safeSet('shift_my_team', String(myTeam));
+        renderAll();
+        renderSettingsModal();
+      });
+    });
+  }
+
+  function renderAll() {
+    renderHero();
+    renderCalendar();
+    renderDetail();
+  }
+
+  document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    viewMonth -= 1;
+    if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+    renderCalendar();
+  });
+
+  document.getElementById('nextMonthBtn').addEventListener('click', () => {
+    viewMonth += 1;
+    if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
+    renderCalendar();
+  });
+
+  document.getElementById('todayBtn').addEventListener('click', () => {
+    viewYear = todayDate.getFullYear();
+    viewMonth = todayDate.getMonth();
+    selectedDate = new Date(todayDate);
+    renderCalendar();
+    renderDetail();
+  });
+
+  document.getElementById('viewModeBtn').addEventListener('click', () => {
+    showAllTeams = !showAllTeams;
+    safeSet('shift_view_all', showAllTeams ? '1' : '0');
+    renderCalendar();
+  });
+
+  const modal = document.getElementById('settingsModal');
+  document.getElementById('settingsBtn').addEventListener('click', () => {
+    renderSettingsModal();
+    modal.classList.add('open');
+  });
+  document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+    modal.classList.remove('open');
+  });
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) modal.classList.remove('open');
+  });
+
+  document.querySelectorAll('#paletteRow .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      palette = btn.getAttribute('data-pal');
+      safeSet('shift_palette', palette);
+      if (palette === 'today') {
+        document.documentElement.setAttribute('data-palette', 'today');
+      } else {
+        document.documentElement.removeAttribute('data-palette');
+      }
+      renderAll();
+      renderSettingsModal();
+    });
+  });
+
+  document.querySelectorAll('#labelStyleRow .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      labelStyle = btn.getAttribute('data-style');
+      safeSet('shift_label_style', labelStyle);
+      renderAll();
+      renderSettingsModal();
+    });
+  });
+
+  renderAll();
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  }
+</script>
+</body>
+</html>
