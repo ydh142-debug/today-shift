@@ -969,6 +969,86 @@
     line-height: 1.45;
     margin: 0;
   }
+
+  .vac-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .vac-stat-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .vac-stat-label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .vac-stat-val {
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--vac-fg);
+  }
+
+  .vac-quota-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 12px;
+    font-size: 12.5px;
+  }
+
+  .vac-quota-input {
+    width: 64px;
+    padding: 5px 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+  }
+
+  .vac-date-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .vac-date-chip {
+    padding: 5px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--vac-border);
+    background: var(--vac-bg);
+    color: var(--vac-fg);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .vac-empty {
+    font-size: 12.5px;
+    color: var(--text-muted);
+    padding: 10px 12px;
+    background: var(--surface-2);
+    border-radius: 11px;
+    line-height: 1.45;
+  }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#111827">
@@ -1188,6 +1268,18 @@
     return CYCLE[cycleIndexFor(d, teamIdx)];
   }
 
+  function vacationDatesForYear(year, teamIdx) {
+    const list = [];
+    const cur = new Date(year, 0, 1);
+    while (cur.getFullYear() === year) {
+      if (getOverrideCode(cur, teamIdx) === 'V') {
+        list.push(new Date(cur));
+      }
+      cur.setDate(cur.getDate() + 1);
+    }
+    return list;
+  }
+
   function formatKoDate(d) {
     return `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 (${WEEKDAY_KO[d.getDay()]})`;
   }
@@ -1388,16 +1480,26 @@
       if (s.isSub) counts.sub += 1;
       counts.hours += (s.workHours || 0);
     }
+    const yearVacDates = vacationDatesForYear(viewYear, myTeam);
     document.getElementById('monthSummary').innerHTML = `
       <span>${teamNames()[myTeam]} ${viewMonth + 1}월</span>
       <span class="summary-chip shift-D">데이 ${counts.D}</span>
       <span class="summary-chip shift-A">애프터 ${counts.A}</span>
       <span class="summary-chip shift-N">나이트 ${counts.N}</span>
       <span class="summary-chip shift-O">휴무 ${counts.O}</span>
-      ${counts.V > 0 ? `<span class="summary-chip shift-V">휴가 ${counts.V}</span>` : ''}
+      <span class="summary-chip shift-V">휴가 ${counts.V}</span>
+      <button type="button" class="summary-chip shift-V" id="yearVacChip" style="border:none;cursor:pointer;">${viewYear}년 누적 ${yearVacDates.length}일</button>
       ${counts.sub > 0 ? `<span class="summary-chip shift-D is-sub">대근 ${counts.sub}</span>` : ''}
       <span class="summary-hours">총 ${counts.hours}h</span>
     `;
+    const yearVacBtn = document.getElementById('yearVacChip');
+    if (yearVacBtn) {
+      yearVacBtn.addEventListener('click', () => {
+        activeDetailTab = 'vac';
+        renderDetail();
+        document.getElementById('detailCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
   }
 
   function renderDetail() {
@@ -1436,6 +1538,49 @@
           <textarea class="memo-input" id="dayMemo" style="min-height:110px;" placeholder="예: 홍길동 휴가, 병원 예약, 약속">${escapeHtml(memoVal)}</textarea>
         </div>
       `;
+    } else if (activeDetailTab === 'vac') {
+      const yearVac = vacationDatesForYear(viewYear, myTeam);
+      const monthVacCount = yearVac.filter(d => d.getMonth() === viewMonth).length;
+      const quotaKey = `shift_leave_total_${myTeam}_${viewYear}`;
+      const rawQuota = safeGet(quotaKey, '');
+      const totalQuota = parseInt(rawQuota, 10);
+      const hasQuota = !isNaN(totalQuota) && totalQuota > 0;
+      const remainText = hasQuota ? `${totalQuota - yearVac.length}일 남음` : '총 연차 입력 시 잔여 자동 계산';
+
+      const dateChipsHtml = yearVac.length > 0
+        ? `<div class="vac-date-list">` + yearVac.map(d => {
+            const dk = dateKey(d);
+            const label = `${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_KO[d.getDay()]})`;
+            return `<button type="button" class="vac-date-chip" data-jump-date="${dk}">${label}</button>`;
+          }).join('') + `</div>`
+        : `<div class="vac-empty">${viewYear}년에 등록된 휴가가 아직 없어요. ‘근무변경’ 탭에서 날짜를 골라 휴가를 누르면 여기 자동으로 모여요.</div>`;
+
+      tabBody = `
+        <div class="vac-stats">
+          <div class="vac-stat-box">
+            <span class="vac-stat-label">${viewMonth + 1}월 휴가</span>
+            <span class="vac-stat-val">${monthVacCount}일</span>
+          </div>
+          <div class="vac-stat-box">
+            <span class="vac-stat-label">${viewYear}년 누적 휴가</span>
+            <span class="vac-stat-val">${yearVac.length}일</span>
+          </div>
+        </div>
+        <div class="vac-quota-row">
+          <div>
+            <div style="font-weight:700;">${viewYear}년 총 연차 (선택)</div>
+            <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px;">${remainText}</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:5px;">
+            <input type="number" min="0" max="99" class="vac-quota-input" id="vacQuotaInput" placeholder="예: 15" value="${hasQuota ? totalQuota : ''}">
+            <span style="font-weight:700;color:var(--text-muted);">일</span>
+          </div>
+        </div>
+        <div>
+          <div class="memo-label" style="margin-bottom:6px;">${viewYear}년 사용 날짜 (누르면 이동)</div>
+          ${dateChipsHtml}
+        </div>
+      `;
     } else {
       tabBody = `<div class="detail-list">` + [0, 1, 2, 3].map(t => {
         const s = shiftFor(selectedDate, t);
@@ -1467,6 +1612,7 @@
         <button class="detail-tab ${activeDetailTab === 'edit' ? 'active' : ''}" data-tab="edit">근무변경</button>
         <button class="detail-tab ${activeDetailTab === 'memo' ? 'active' : ''}" data-tab="memo">메모</button>
         <button class="detail-tab ${activeDetailTab === 'teams' ? 'active' : ''}" data-tab="teams">4조 전체</button>
+        <button class="detail-tab ${activeDetailTab === 'vac' ? 'active' : ''}" data-tab="vac">휴가현황</button>
       </div>
       ${tabBody}
     `;
@@ -1492,6 +1638,31 @@
         renderCalendar();
       });
     }
+
+    const quotaInput = document.getElementById('vacQuotaInput');
+    if (quotaInput) {
+      quotaInput.addEventListener('change', () => {
+        const val = parseInt(quotaInput.value, 10);
+        const quotaKey = `shift_leave_total_${myTeam}_${viewYear}`;
+        if (!isNaN(val) && val > 0) {
+          safeSet(quotaKey, String(val));
+        } else {
+          try { localStorage.removeItem(quotaKey); } catch (e) {}
+        }
+        renderDetail();
+      });
+    }
+
+    detail.querySelectorAll('[data-jump-date]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [y, m, day] = btn.getAttribute('data-jump-date').split('-').map(Number);
+        viewYear = y;
+        viewMonth = m - 1;
+        selectedDate = new Date(y, m - 1, day);
+        renderCalendar();
+        renderDetail();
+      });
+    });
   }
 
   function renderSettingsModal() {
