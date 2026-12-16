@@ -6,42 +6,42 @@
 <title>오늘근무 · 4조 3교대</title>
 <style>
   :root {
-    --bg: #F3F5F8;
+    --bg: #F2F4F6;
     --surface: #FFFFFF;
-    --surface-2: #EEF1F5;
-    --border: #E2E6EE;
-    --text: #14171F;
-    --text-muted: #646D7C;
-    --text-subtle: #9099A8;
+    --surface-2: #F7F8FA;
+    --border: #E5E8EB;
+    --text: #191F28;
+    --text-muted: #6B7684;
+    --text-subtle: #8B95A1;
 
     --day-bg: #FEF3C7;
     --day-fg: #B45309;
-    --day-border: #FCD34D;
+    --day-border: #FDE68A;
 
     --after-bg: #DBEAFE;
     --after-fg: #1D4ED8;
-    --after-border: #93C5FD;
+    --after-border: #BFDBFE;
 
     --night-bg: #E0E7FF;
     --night-fg: #4338CA;
-    --night-border: #A5B4FC;
+    --night-border: #C7D2FE;
 
     --off-bg: #D1FAE5;
     --off-fg: #047857;
-    --off-border: #6EE7B7;
+    --off-border: #A7F3D0;
 
     --vac-bg: #FCE7F3;
     --vac-fg: #BE185D;
-    --vac-border: #F9A8D4;
+    --vac-border: #FBCFE8;
 
-    --accent: #14171F;
+    --accent: #191F28;
     --accent-fg: #FFFFFF;
-    --today-ring: #14171F;
-    --sun: #DC2626;
+    --today-ring: #F59E0B;
+    --sun: #E11D48;
     --sat: #2563EB;
     --changed-dot: #EF4444;
-    --today-bg: rgba(20, 23, 31, 0.06);
-    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --today-bg: rgba(245, 158, 11, 0.08);
+    --shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
   }
 
   :root[data-palette="today"] {
@@ -209,12 +209,12 @@
   .hero {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 15px 16px;
+    border-radius: 20px;
+    padding: 17px 16px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 13px;
   }
 
   .hero-top {
@@ -282,6 +282,30 @@
   .shift-O { background: var(--off-bg); color: var(--off-fg); border-color: var(--off-border); }
   .shift-V { background: var(--vac-bg); color: var(--vac-fg); border-color: var(--vac-border); }
   .is-sub { border: 1.5px dashed currentColor !important; }
+  .cell-badge.is-sub {
+    font-size: 9.5px;
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+    padding: 2.5px 1px;
+    word-break: keep-all;
+  }
+  .matrix-badge.is-sub {
+    max-width: 72px;
+    font-size: 10px;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    padding: 4px 2px;
+  }
+  .team-chip-badge.is-sub {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+    padding: 2px 5px;
+  }
+  .hero-badge.is-sub {
+    font-size: 15px;
+    padding: 8px 10px;
+    white-space: nowrap;
+  }
 
   .team-strip {
     display: grid;
@@ -432,8 +456,8 @@
   .cal-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 11px 8px 13px;
+    border-radius: 20px;
+    padding: 13px 10px 14px;
     box-shadow: var(--shadow);
   }
 
@@ -457,28 +481,28 @@
   .days-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 3.5px;
+    gap: 4px;
   }
 
   .day-cell {
-    min-height: 68px;
-    border-radius: 10px;
-    border: 1.5px solid var(--border);
-    background: var(--surface-2);
-    padding: 4px 3px;
+    min-height: 66px;
+    border-radius: 12px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    padding: 5px 2.5px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-start;
-    gap: 3px;
+    gap: 4px;
     cursor: pointer;
     position: relative;
     overflow: hidden;
-    transition: border-color 0.12s ease, transform 0.08s ease;
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.08s ease;
   }
 
-  .day-cell:active { transform: scale(0.97); }
-  .day-cell.other-month { opacity: 0.36; }
+  .day-cell:active { transform: scale(0.96); background: var(--surface-2); }
+  .day-cell.other-month { opacity: 0.32; }
   .day-cell.is-today {
     border: 2px solid #F59E0B !important;
     background: var(--today-bg);
@@ -509,8 +533,8 @@
     vertical-align: middle;
   }
   .day-cell.is-selected {
-    background: var(--surface);
-    box-shadow: 0 0 0 2px var(--accent);
+    background: var(--surface-2);
+    border-color: var(--accent);
   }
 
   .day-num-row {
@@ -695,8 +719,8 @@
   .detail-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 15px;
+    border-radius: 20px;
+    padding: 16px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
@@ -730,11 +754,11 @@
 
   .detail-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
     background: var(--surface-2);
     padding: 4px;
-    border-radius: 11px;
+    border-radius: 12px;
   }
 
   .detail-tab {
@@ -1262,10 +1286,39 @@
     }
   }
 
+  const SHIFT_TYPE_LABEL = {
+    D: '데이',
+    A: '애프터',
+    N: '나이트',
+    O: '휴무'
+  };
+
   function shiftFor(d, teamIdx) {
+    const base = CYCLE[cycleIndexFor(d, teamIdx)];
     const ov = getOverrideCode(d, teamIdx);
-    if (ov) return OVERRIDES[ov];
-    return CYCLE[cycleIndexFor(d, teamIdx)];
+    if (!ov) return base;
+    if (ov === 'V') return OVERRIDES['V'];
+    const sub = OVERRIDES[ov];
+    const baseLabel = SHIFT_TYPE_LABEL[base.type];
+    const subLabel = SHIFT_TYPE_LABEL[sub.type];
+    const combinedShort = `${baseLabel}+${subLabel}`;
+    const combinedName = base.type === 'O'
+      ? `${baseLabel}+${subLabel} (대근)`
+      : `${baseLabel}+${subLabel}`;
+    const combinedHours = base.type === 'O'
+      ? `${sub.hours} (대근)`
+      : `${base.hours} + ${sub.hours}`;
+    return {
+      type: base.type === 'O' ? sub.type : base.type,
+      baseType: base.type,
+      subType: sub.type,
+      code: combinedShort,
+      name: combinedName,
+      short: combinedShort,
+      hours: combinedHours,
+      isSub: true,
+      workHours: (base.workHours || 0) + (sub.workHours || 0)
+    };
   }
 
   function vacationDatesForYear(year, teamIdx) {
@@ -1326,7 +1379,7 @@
       </div>
       <div class="team-strip">${chipsHtml}</div>
       <div class="hero-sub">
-        <span>내일(${tomorrow.getMonth() + 1}/${tomorrow.getDate()}) ${names[myTeam]}: <strong>${nextShift.name}</strong> (${nextShift.hours})</span>
+        <span>내일(${tomorrow.getMonth() + 1}/${tomorrow.getDate()}) ${names[myTeam]}: <strong>${nextShift.name}</strong></span>
         <span>탭해서 내 조 전환</span>
       </div>
     `;
