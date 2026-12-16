@@ -1073,6 +1073,99 @@
     border-radius: 11px;
     line-height: 1.45;
   }
+
+  @keyframes slideFromRight {
+    from { opacity: 0.35; transform: translateX(22px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes slideFromLeft {
+    from { opacity: 0.35; transform: translateX(-22px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  #calendarBody.slide-next { animation: slideFromRight 0.18s ease-out; }
+  #calendarBody.slide-prev { animation: slideFromLeft 0.18s ease-out; }
+
+  .cal-card { touch-action: pan-y; }
+
+  .month-title {
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .month-title:hover { background: var(--surface-2); }
+
+  .jump-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .jump-text-input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .jump-text-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .jump-date-input {
+    height: 40px;
+    padding: 0 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .jump-preview {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .jump-preview.is-err {
+    color: var(--sun);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .jump-quick-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .jump-confirm-btn {
+    width: 100%;
+    height: 42px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--accent-fg);
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .jump-confirm-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
 </style>
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#111827">
@@ -1091,9 +1184,10 @@
   <div class="controls">
     <div class="month-nav">
       <button class="icon-btn" id="prevMonthBtn" aria-label="이전 달">‹</button>
-      <div class="month-title" id="monthTitle"></div>
+      <div class="month-title" id="monthTitle" title="눌러서 날짜 이동"></div>
       <button class="icon-btn" id="nextMonthBtn" aria-label="다음 달">›</button>
       <button class="btn-pill" id="todayBtn">오늘</button>
+      <button class="btn-pill" id="jumpDateBtn" aria-label="날짜 검색 이동">🔍 날짜</button>
     </div>
     <div class="right-controls">
       <button class="btn-pill" id="themeBtn" aria-label="테마 전환">🌙</button>
@@ -1153,6 +1247,34 @@
     <p class="modal-desc">
       2026년 12월 14일 4조 데이 4일차(내일 휴무) 기준으로 16일 주기가 자동 계산돼요.
     </p>
+  </div>
+</div>
+
+<!-- Date Jump Modal -->
+<div class="modal-backdrop" id="jumpModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span>🔍 특정 날짜 바로가기</span>
+      <button class="icon-btn" id="closeJumpBtn" aria-label="닫기">✕</button>
+    </div>
+    <div>
+      <div class="memo-label" style="margin-bottom:6px;">날짜 입력 또는 달력 선택</div>
+      <div class="jump-row">
+        <input type="text" class="jump-text-input" id="jumpTextInput" placeholder="예: 2027-03-15, 20270315, 3/15" inputmode="text" autocomplete="off">
+        <input type="date" class="jump-date-input" id="jumpNativeDate" aria-label="달력에서 날짜 고르기">
+      </div>
+    </div>
+    <div class="jump-preview" id="jumpPreview"></div>
+    <div>
+      <div class="memo-label" style="margin-bottom:6px;">빠른 이동</div>
+      <div class="jump-quick-row">
+        <button type="button" class="seg-btn" data-jump-months="1">+1개월</button>
+        <button type="button" class="seg-btn" data-jump-months="3">+3개월</button>
+        <button type="button" class="seg-btn" data-jump-months="6">+6개월</button>
+        <button type="button" class="seg-btn" data-jump-months="12">+1년</button>
+      </div>
+    </div>
+    <button type="button" class="jump-confirm-btn" id="jumpConfirmBtn">이 날짜로 이동</button>
   </div>
 </div>
 
@@ -1747,17 +1869,153 @@
     renderDetail();
   }
 
-  document.getElementById('prevMonthBtn').addEventListener('click', () => {
-    viewMonth -= 1;
-    if (viewMonth < 0) { viewMonth = 11; viewYear -= 1; }
+  function changeMonth(delta) {
+    viewMonth += delta;
+    while (viewMonth < 0) { viewMonth += 12; viewYear -= 1; }
+    while (viewMonth > 11) { viewMonth -= 12; viewYear += 1; }
     renderCalendar();
+    const bodyEl = document.getElementById('calendarBody');
+    if (bodyEl) {
+      bodyEl.classList.remove('slide-next', 'slide-prev');
+      void bodyEl.offsetWidth;
+      bodyEl.classList.add(delta > 0 ? 'slide-next' : 'slide-prev');
+    }
+  }
+
+  document.getElementById('prevMonthBtn').addEventListener('click', () => changeMonth(-1));
+  document.getElementById('nextMonthBtn').addEventListener('click', () => changeMonth(1));
+
+  // Calendar horizontal swipe to switch months
+  (function setupCalendarSwipe() {
+    const calCard = document.querySelector('.cal-card');
+    if (!calCard) return;
+    let startX = 0, startY = 0, tracking = false;
+    calCard.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1 || e.target.closest('.matrix-wrap')) {
+        tracking = false;
+        return;
+      }
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+      tracking = true;
+    }, { passive: true });
+    calCard.addEventListener('touchend', (e) => {
+      if (!tracking || !e.changedTouches.length) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        changeMonth(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  })();
+
+  // Date search / quick jump modal
+  function parseFlexibleDate(raw) {
+    const s = (raw || '').trim();
+    if (!s) return null;
+    let y, m, d;
+    let match = s.match(/^(\d{4})[-./\s](\d{1,2})[-./\s](\d{1,2})$/);
+    if (match) {
+      y = parseInt(match[1], 10); m = parseInt(match[2], 10); d = parseInt(match[3], 10);
+    } else if (/^\d{8}$/.test(s)) {
+      y = parseInt(s.slice(0, 4), 10); m = parseInt(s.slice(4, 6), 10); d = parseInt(s.slice(6, 8), 10);
+    } else if ((match = s.match(/^(\d{2})[-./](\d{1,2})[-./](\d{1,2})$/))) {
+      y = 2000 + parseInt(match[1], 10); m = parseInt(match[2], 10); d = parseInt(match[3], 10);
+    } else if ((match = s.match(/^(\d{1,2})[-./](\d{1,2})$/))) {
+      y = viewYear; m = parseInt(match[1], 10); d = parseInt(match[2], 10);
+    } else {
+      return null;
+    }
+    if (y < 1970 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+    const dt = new Date(y, m - 1, d);
+    if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null;
+    return dt;
+  }
+
+  const jumpModal = document.getElementById('jumpModal');
+  const jumpTextInput = document.getElementById('jumpTextInput');
+  const jumpNativeDate = document.getElementById('jumpNativeDate');
+  const jumpPreview = document.getElementById('jumpPreview');
+  const jumpConfirmBtn = document.getElementById('jumpConfirmBtn');
+  let pendingJumpDate = null;
+
+  function updateJumpPreview(dt) {
+    pendingJumpDate = dt;
+    if (!dt) {
+      jumpPreview.classList.add('is-err');
+      jumpPreview.innerHTML = '<span>날짜 형식을 확인해 주세요 (예: 2027-03-15, 20270315, 3/15)</span>';
+      jumpConfirmBtn.disabled = true;
+      return;
+    }
+    jumpPreview.classList.remove('is-err');
+    jumpConfirmBtn.disabled = false;
+    const s = shiftFor(dt, myTeam);
+    const names = teamNames();
+    const hol = HOLIDAYS[dateKey(dt)];
+    jumpPreview.innerHTML = `
+      <span>${formatKoDate(dt)}${hol ? ` · <span style="color:var(--sun)">${escapeHtml(hol)}</span>` : ''}</span>
+      <span class="team-chip-badge shift-${s.type} ${s.isSub ? 'is-sub' : ''}">${names[myTeam]} ${s.name}</span>
+    `;
+  }
+
+  function openJumpModal() {
+    const base = selectedDate || todayDate;
+    const iso = dateKey(base);
+    jumpTextInput.value = iso;
+    jumpNativeDate.value = iso;
+    updateJumpPreview(base);
+    jumpModal.classList.add('open');
+    setTimeout(() => { jumpTextInput.focus(); jumpTextInput.select(); }, 50);
+  }
+
+  function commitJump(dt) {
+    if (!dt) return;
+    viewYear = dt.getFullYear();
+    viewMonth = dt.getMonth();
+    selectedDate = new Date(dt);
+    jumpModal.classList.remove('open');
+    renderCalendar();
+    renderDetail();
+  }
+
+  document.getElementById('jumpDateBtn').addEventListener('click', openJumpModal);
+  document.getElementById('monthTitle').addEventListener('click', openJumpModal);
+  document.getElementById('closeJumpBtn').addEventListener('click', () => jumpModal.classList.remove('open'));
+  jumpModal.addEventListener('click', (e) => {
+    if (e.target === jumpModal) jumpModal.classList.remove('open');
   });
 
-  document.getElementById('nextMonthBtn').addEventListener('click', () => {
-    viewMonth += 1;
-    if (viewMonth > 11) { viewMonth = 0; viewYear += 1; }
-    renderCalendar();
+  jumpTextInput.addEventListener('input', () => {
+    const parsed = parseFlexibleDate(jumpTextInput.value);
+    if (parsed) jumpNativeDate.value = dateKey(parsed);
+    updateJumpPreview(parsed);
   });
+  jumpTextInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && pendingJumpDate) {
+      e.preventDefault();
+      commitJump(pendingJumpDate);
+    }
+  });
+  jumpNativeDate.addEventListener('change', () => {
+    const parsed = parseFlexibleDate(jumpNativeDate.value);
+    if (parsed) {
+      jumpTextInput.value = dateKey(parsed);
+      updateJumpPreview(parsed);
+    }
+  });
+  document.querySelectorAll('[data-jump-months]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const addM = parseInt(btn.getAttribute('data-jump-months'), 10);
+      const base = pendingJumpDate || todayDate;
+      const target = new Date(base.getFullYear(), base.getMonth() + addM, base.getDate());
+      const iso = dateKey(target);
+      jumpTextInput.value = iso;
+      jumpNativeDate.value = iso;
+      updateJumpPreview(target);
+    });
+  });
+  jumpConfirmBtn.addEventListener('click', () => commitJump(pendingJumpDate));
 
   document.getElementById('todayBtn').addEventListener('click', () => {
     viewYear = todayDate.getFullYear();
